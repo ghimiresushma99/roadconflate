@@ -1,0 +1,20 @@
+[project]
+name = "roadconflate-examples"
+version = "0.1.0"
+description = "Interactive Folium visualization examples for the roadconflate library"
+authors = [
+    {name = "Nishin"}
+]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "roadconflate>=0.1.0",
+    "folium>=0.20.0,<0.21.0",
+    "branca>=0.8.0,<1.0.0",
+]
+
+[tool.uv.sources]
+roadconflate = { workspace = true }
+
+[tool.uv]
+package = false

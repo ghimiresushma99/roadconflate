@@ -1,0 +1,29 @@
+# Use Git LFS for large spatial and binary files
+# Shapefiles (multiple files, but track primary extensions)
+*.shp filter=lfs diff=lfs merge=lfs -text
+*.shx filter=lfs diff=lfs merge=lfs -text
+*.dbf filter=lfs diff=lfs merge=lfs -text
+*.prj filter=lfs diff=lfs merge=lfs -text
+*.sbn filter=lfs diff=lfs merge=lfs -text
+*.sbx filter=lfs diff=lfs merge=lfs -text
+*.cpg filter=lfs diff=lfs merge=lfs -text
+
+# Geo packages, spatialite, and other vector/raster containers
+*.gpkg filter=lfs diff=lfs merge=lfs -text
+*.sqlite filter=lfs diff=lfs merge=lfs -text
+
+# Rasters
+*.tif filter=lfs diff=lfs merge=lfs -text
+*.tiff filter=lfs diff=lfs merge=lfs -text
+*.img filter=lfs diff=lfs merge=lfs -text
+
+# Large geojsons / ndjson
+*.geojson filter=lfs diff=lfs merge=lfs -text
+*.geojsonl filter=lfs diff=lfs merge=lfs -text
+*.ndjson filter=lfs diff=lfs merge=lfs -text
+
+# Other large binaries
+*.zip filter=lfs diff=lfs merge=lfs -text
+*.tar.gz filter=lfs diff=lfs merge=lfs -text
+*.7z filter=lfs diff=lfs merge=lfs -text
+*.kmz filter=lfs diff=lfs merge=lfs -text

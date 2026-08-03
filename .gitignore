@@ -1,0 +1,142 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+.tox/
+*.cover
+*.coverage
+coverage.xml
+htmlcov/
+.nox/
+.cache/
+.pytest_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+/.python-version
+
+# pipenv
+Pipfile.lock
+
+# Poetry
+.venv/
+poetry.lock.orig
+poetry.toml
+# Note: poetry.lock should be committed for reproducibility
+
+# mypy
+.mypy_cache/
+dmypy.json
+dmypy.socket
+
+# Pyre type checker
+.pyre/
+
+# Editor / IDE
+.vscode/
+
+# Vim
+.swp
+.swo
+.un~
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# GIS / spatial data (large binary files)
+data/
+
+# Large geojsons or exports anywhere
+*.geojson
+*.geojsonl
+
+# QGIS
+*.qgz
+*.qgs
+*.qgs~
+
+# Logs and local config
+*.log
+.env
+.venv
+local_settings.py
+
+# Analysis outputs (keep structure, exclude files)
+output/**/*.png
+output/**/*.csv
+output/**/*.pdf
+output/**/*.gpkg
+# Keep README files and HTML files in output dirs
+!output/**/README.md
+!output/**/*.html
+
+# HTML files are tracked everywhere (templates, documentation, etc.)
+# No *.html pattern - HTML files are NOT ignored
+
+# Temporary files
+tmp/
+temp/
+
+# osmnx Overpass response cache
+cache/
+
+# Coverage and profiling
+.coverage
+coverage/
+
+# Machine specific secrets
+secrets.yaml
+
+# AI assistant notes, memory, and tool state
+.claude/
+.serena/
+.cursor/
+.windsurf/
+.aider*
+CLAUDE.md
+AGENTS.md
+.github/copilot-instructions.md
+graphify-out/
+.playwright-mcp/
+ARCHITECTURE.md
+CODE_REVIEW_NOTES.md
+PROJECT_REFLECTION.md

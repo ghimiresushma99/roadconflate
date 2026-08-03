@@ -1,0 +1,21 @@
+# Example outputs
+output/
+*.png
+# HTML files are NOT ignored - templates should be tracked
+
+# Uploads and logs
+uploads/
+*.log
+celery.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Poetry
+poetry.lock
