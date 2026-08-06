@@ -181,7 +181,7 @@ def clip_to_boundary(
     original_count = len(source_data)
 
     try:
-        clipped = gpd.clip(source_data, boundary)
+        clipped = gpd.clip(source_data, boundary, keep_geom_type=True)
     except Exception as exc:
         raise RuntimeError(f"Clipping operation failed: {exc}") from exc
 

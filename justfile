@@ -60,18 +60,92 @@ nepal-pbf-download:
     mkdir -p data/raw
     curl -L -o data/raw/nepal-latest.osm.pbf https://download.geofabrik.de/asia/nepal-latest.osm.pbf
 
+# Extract the Nepal national boundary (admin_level=2 relation) from the
+# local .osm.pbf via GDAL's OSM driver (run `just nepal-pbf-download` first).
+# Uses ogr2ogr rather than pyrosm's get_boundaries(), which loads the whole
+# pbf's nodes/ways/relations into memory before filtering and OOMs on
+# country-scale extracts.
+nepal-boundary-from-pbf:
+    mkdir -p data/processed
+    ogr2ogr -f GeoJSON data/processed/nepal_boundary.geojson data/raw/nepal-latest.osm.pbf multipolygons -where "boundary='administrative' AND admin_level='2'"
+
+# Strip the Nepal .osm.pbf down to driving-network ways and their referenced
+# nodes via pyosmium (`uv sync --extra pbf`). pyrosm's OSM() loads every node
+# in the file into memory up front regardless of filters -- on the full
+# country extract (mostly building/POI nodes, not roads) that OOMs this
+# machine. Filtering with osmium first shrinks the file to just what the
+# road network needs before pyrosm ever sees it.
+nepal-filter-highways-pbf:
+    #!/usr/bin/env -S uv run python
+    import os
+    import osmium
+
+    SRC = "data/raw/nepal-latest.osm.pbf"
+    DST = "data/raw/nepal-highways.osm.pbf"
+
+    # Mirrors pyrosm's network_filters.driving exclusion list.
+    EXCLUDE_HIGHWAY = {
+        "abandoned", "construction", "no", "planned", "platform", "proposed",
+        "raceway", "razed", "rest_area", "services", "bridleway",
+        "bus_guideway", "corridor", "cycleway", "elevator", "escalator",
+        "footway", "path", "pedestrian", "steps", "track", "service",
+    }
+
+    def is_driving_way(tags):
+        highway = tags.get("highway")
+        return highway is not None and highway not in EXCLUDE_HIGHWAY
+
+    class NodeCollector(osmium.SimpleHandler):
+        def __init__(self):
+            super().__init__()
+            self.node_ids = set()
+
+        def way(self, w):
+            if is_driving_way(w.tags):
+                self.node_ids.update(n.ref for n in w.nodes)
+
+    class FilterWriter(osmium.SimpleHandler):
+        def __init__(self, writer, node_ids):
+            super().__init__()
+            self.writer = writer
+            self.node_ids = node_ids
+
+        def node(self, n):
+            if n.id in self.node_ids:
+                self.writer.add_node(n)
+
+        def way(self, w):
+            if is_driving_way(w.tags):
+                self.writer.add_way(w)
+
+    print("[1/2] Pass 1: collecting node ids used by driving-network ways...")
+    collector = NodeCollector()
+    collector.apply_file(SRC)
+    print(f"  {len(collector.node_ids):,} nodes to keep")
+
+    print("[2/2] Pass 2: writing filtered pbf...")
+    if os.path.exists(DST):
+        os.remove(DST)
+    writer = osmium.SimpleWriter(DST)
+    try:
+        FilterWriter(writer, collector.node_ids).apply_file(SRC)
+    finally:
+        writer.close()
+    print(f"Saved {DST}")
+
 # Build the OSM roads GeoDataFrame directly from the local .osm.pbf via pyrosm
 # (`uv sync --extra pbf`) -- no Overpass call, and no giant intermediate XML
 # file (an earlier pbf->XML->graph_from_xml approach expanded ~19x and filled
-# the disk). pyrosm reads the pbf straight into a GeoDataFrame in memory.
+# the disk). Reads the highway-filtered pbf from `nepal-filter-highways-pbf`
+# (run that first) so pyrosm only has to hold road-network nodes in memory.
 nepal-osm-from-pbf:
     #!/usr/bin/env -S uv run python
     import geopandas as gpd
     from pyrosm import OSM
     from roadconflate import RoadNetwork
 
-    print("[1/3] Parsing data/raw/nepal-latest.osm.pbf...")
-    osm = OSM("data/raw/nepal-latest.osm.pbf")
+    print("[1/3] Parsing data/raw/nepal-highways.osm.pbf...")
+    osm = OSM("data/raw/nepal-highways.osm.pbf")
 
     print("[2/3] Extracting driving network...")
     edges = osm.get_network(network_type="driving")
@@ -121,6 +195,48 @@ nepal-report:
         omissions_path = report_path.parent / "omissions.geojson"
         omission_result.omissions.to_file(omissions_path, driver="GeoJSON")
         print(f"Omission geometries saved to: {omissions_path}")
+
+# End-to-end Nepal pipeline: relock -> sync pbf extras -> download the
+# Geofabrik pbf -> extract the boundary -> filter to driving ways -> build
+# OSM roads -> generate the comparison report. Requires
+# data/strategic_road_network.geojson (the reference network) to already be
+# in place -- that file isn't fetched by this pipeline.
+# By default, each download/build step is skipped if its output file
+# already exists. Pass force=true to redownload the pbf and rebuild
+# everything derived from it regardless.
+# usage: just nepal-pipeline           # reuse existing files
+#        just nepal-pipeline force=true  # redownload and rebuild everything
+nepal-pipeline force="false":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    uv lock
+    uv sync --extra pbf
+
+    if [ "{{force}}" = "true" ] || [ ! -f data/raw/nepal-latest.osm.pbf ]; then
+        just nepal-pbf-download
+    else
+        echo "Reusing existing data/raw/nepal-latest.osm.pbf (force=true to redownload)"
+    fi
+
+    if [ "{{force}}" = "true" ] || [ ! -f data/processed/nepal_boundary.geojson ]; then
+        just nepal-boundary-from-pbf
+    else
+        echo "Reusing existing data/processed/nepal_boundary.geojson (force=true to recreate)"
+    fi
+
+    if [ "{{force}}" = "true" ] || [ ! -f data/raw/nepal-highways.osm.pbf ]; then
+        just nepal-filter-highways-pbf
+    else
+        echo "Reusing existing data/raw/nepal-highways.osm.pbf (force=true to recreate)"
+    fi
+
+    if [ "{{force}}" = "true" ] || [ ! -f data/processed/osm_roads_nepal.geojson ]; then
+        just nepal-osm-from-pbf
+    else
+        echo "Reusing existing data/processed/osm_roads_nepal.geojson (force=true to recreate)"
+    fi
+
+    just nepal-report
 
 # Open a Python shell with roadconflate importable
 shell:

@@ -23,6 +23,8 @@ dependencies = [
     "numpy>=1.26.0",
     "tqdm>=4.67.1,<5.0.0",
     "click>=8.0,<9.0",
+    "osmnx>=2.0.6,<3.0.0",
+    "tabicl>=2.1.1",
 ]
 
 [project.optional-dependencies]
@@ -32,17 +34,15 @@ viz = [
 stats = [
     "pysal>=25.7,<26.0",
 ]
-osmnx = [
-    "osmnx>=2.0.6,<3.0.0",
-]
 pbf = [
     "pyrosm>=0.13.1,<1.0.0",
+    "osmium>=4.3.1,<5.0.0",
 ]
 all = [
     "matplotlib>=3.10.6,<4.0.0",
     "pysal>=25.7,<26.0",
-    "osmnx>=2.0.6,<3.0.0",
     "pyrosm>=0.13.1,<1.0.0",
+    "osmium>=4.3.1,<5.0.0",
 ]
 
 [project.scripts]
