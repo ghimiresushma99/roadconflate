@@ -56,7 +56,7 @@ build-backend = "hatchling.build"
 packages = ["roadconflate"]
 
 [tool.uv.workspace]
-members = ["examples"]
+members = ["examples", "notebooks"]
 
 [dependency-groups]
 dev = [

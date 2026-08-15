@@ -12,6 +12,11 @@ install:
 install-all:
     uv sync --all-extras
 
+# Open the Strategic Road Network EDA notebook.
+# usage: just eda-notebook
+eda-notebook:
+    uv run --project notebooks jupyter lab notebooks/strategic_road_network_eda.ipynb
+
 # Run the test suite
 test:
     uv run pytest -v
