@@ -17,6 +17,10 @@ install-all:
 eda-notebook:
     uv run --project notebooks jupyter lab notebooks/strategic_road_network_eda.ipynb
 
+# Open the road reference to canonical name mapping notebook.
+road-name-notebook:
+    uv run --project notebooks jupyter lab notebooks/road_refno_name_mapping.ipynb
+
 # Run the test suite
 test:
     uv run pytest -v
